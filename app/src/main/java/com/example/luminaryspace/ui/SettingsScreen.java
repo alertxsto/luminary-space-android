@@ -63,6 +63,18 @@ public class SettingsScreen extends Screen {
         list.removeAllViews();
         LinearLayout account = section("Akun");
         line(account, "Nama pengguna", Db.username(), null);
+        JSONObject me = Study.preferences();
+        line(account, "Program studi", J.str(me, "study_program", "Belum diisi"), v -> Ui.menu(AuthActivity.PROGRAMS, which -> {
+            Db.put("prefs", J.put(Study.preferences(), "study_program", AuthActivity.PROGRAMS[which]));
+            onShow();
+        }));
+        int[] targets = {30, 60, 90, 120, 180, 240};
+        String[] targetLabels = new String[targets.length];
+        for (int i = 0; i < targets.length; i++) targetLabels[i] = targets[i] + " menit";
+        line(account, "Target belajar per hari", me.optInt("daily_target_min", 60) + " menit", v -> Ui.menu(targetLabels, which -> {
+            Db.put("prefs", J.put(Study.preferences(), "daily_target_min", targets[which]));
+            onShow();
+        }));
         line(account, "Penyimpanan", Db.cloud() ? "Firebase" : "Di perangkat ini", null);
         line(account, "Keluar", "Keluar dari akun ini", v -> Ui.confirm("Keluar dari akun ini?", () -> act.signedOut()));
 

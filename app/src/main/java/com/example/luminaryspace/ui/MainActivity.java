@@ -98,13 +98,15 @@ public class MainActivity extends AppCompatActivity {
     private void start() {
         stack.clear();
         if (Db.userId() == null) {
-            show(new AuthScreen());
+            startActivity(new Intent(this, AuthActivity.class));
+            finish();
             return;
         }
         Bg.run(() -> {
             Db.open();
             return true;
         }, ok -> {
+            saveProfile();
             tabs[0] = new HomeScreen();
             tabs[1] = new CoursesScreen();
             tabs[2] = new ReviewScreen();
@@ -113,14 +115,21 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    public void signedIn() {
-        start();
+    private void saveProfile() {
+        Intent in = getIntent();
+        if (!in.getBooleanExtra("new_account", false)) return;
+        in.removeExtra("new_account");
+        org.json.JSONObject prefs = com.example.luminaryspace.study.Study.preferences();
+        com.example.luminaryspace.data.J.put(prefs, "study_program", in.getStringExtra("program"));
+        com.example.luminaryspace.data.J.put(prefs, "daily_target_min", in.getIntExtra("daily_target", 60));
+        Db.put("prefs", prefs);
     }
 
     public void signedOut() {
         Db.logout();
         java.util.Arrays.fill(tabs, null);
-        start();
+        startActivity(new Intent(this, AuthActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+        finish();
     }
 
     private void show(Screen screen) {

@@ -129,6 +129,10 @@ public class HomeScreen extends Screen {
         for (JSONObject l : Db.all("study_time_logs", l -> l.optLong("created_at") > System.currentTimeMillis() - 7 * 86_400_000L))
             minutesWeek += l.optInt("minutes");
         list.addView(Ui.space(6));
+        int minutesToday = 0;
+        for (JSONObject l : Db.all("study_time_logs", l -> Study.date(l.optLong("created_at")).equals(Study.today())))
+            minutesToday += l.optInt("minutes");
+        list.addView(Ui.small("Hari ini: " + minutesToday + " dari target " + Study.preferences().optInt("daily_target_min", 60) + " menit"));
         list.addView(Ui.small("Waktu belajar 7 hari terakhir: " + minutesWeek / 60 + " j " + minutesWeek % 60 + " m"));
         if (running) handler.post(tick);
     }

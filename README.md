@@ -14,11 +14,16 @@ Authors:
 
 ## Features
 
-### Sign-in and Home
+### Registration, sign-in and Home
 
-Register with a username (at least 3 characters) and a password (at least 8). Wrong credentials show an error inside the form. Home shows what to do next and why, the study streak, the number of due flashcards and a focus timer (15, 25 or 45 minutes).
+Sign-in is its own activity, `AuthActivity`, which is the launcher. The registration form has a username (text input), a password (password input with show/hide), the study programme (Spinner), the daily study target (SeekBar, 15 to 240 minutes in steps of 15), a consent CheckBox that must be ticked, and the Daftar button. Wrong credentials or a missing checkbox show an error inside the form.
 
-![Sign-in and registration](screenshots/login.jpg)
+After a successful sign-in, `AuthActivity` starts `MainActivity` with an explicit Intent. For a new account the Intent carries the programme and target as extras, and `MainActivity` saves them to the user's preferences. Settings shows and edits both values, and Home compares today's study time with the target. Signing out starts `AuthActivity` again and clears the task.
+
+![Sign-in, registration form, spinner and validation](screenshots/login.jpg)
+
+Home shows what to do next and why, the study streak, the number of due flashcards and a focus timer (15, 25 or 45 minutes).
+
 ![Home and focus timer](screenshots/home.jpg)
 
 The "next focus" card picks, in this order: a deadline due within two days (or overdue by up to seven), a task from today's study plan, due flashcards, the next topic of the course roadmap.
@@ -85,10 +90,17 @@ Four API types are supported: OpenAI Chat, OpenAI Responses, Anthropic and Gemin
 
 ### Settings and dark mode
 
-Theme (system, light, dark), dynamic colour, default provider and thinking level, backup export and import, calendar export. The app follows the system dark mode and switches immediately.
+Account (username, study programme, daily target), theme (system, light, dark), dynamic colour, default provider and thinking level, backup export and import, calendar export. The app follows the system dark mode and switches immediately.
 
 ![Settings](screenshots/settings.jpg)
 ![Dark mode](screenshots/dark-mode.jpg)
+
+## Project requirements
+
+- Intent and Activity: `AuthActivity` starts `MainActivity` with an explicit Intent and extras, sign-out starts `AuthActivity` again, and implicit Intents open links and files.
+- Form: the registration form has a text input, a password input, a Spinner, a CheckBox, a SeekBar and a Button.
+- Database: Firebase Authentication and Cloud Firestore, with a local SQLite fallback.
+- Workflow and design: Material 3, bottom navigation, light and dark themes.
 
 ## Tech stack
 
@@ -108,13 +120,13 @@ app/src/main/
     data/                Db, J, Blobs
     study/               Study, Pdf, CodeRunner, Formula
     ai/                  Agent, Llm, Providers, Tools, WebSearch, Net
-    ui/                  MainActivity, Ui, Md, Cloze and the screen and pane classes
+    ui/                  AuthActivity, MainActivity, Ui, Md, Cloze and the screen and pane classes
 firestore.rules
 storage.rules
 ```
 
 - `ui` depends on `study`, `ai` and `data`; `study` and `ai` depend on `data`.
-- `MainActivity` is the only activity. It keeps a stack of `Screen` objects, and the bottom bar switches between four root screens.
+- There are two activities. `AuthActivity` handles sign-in and registration. `MainActivity` hosts everything else: it keeps a stack of `Screen` objects, and the bottom bar switches between four root screens.
 - `Db` keeps every collection in memory and updates it from Firestore snapshot listeners, so screens read from memory and stay in sync with the server.
 
 ## Data model
@@ -148,7 +160,7 @@ Usernames are mapped to `name@luminary.local` for Firebase Email/Password sign-i
 
 ## Testing
 
-The app was tested by hand on an Android emulator (API 37): sign-in and sign-out with data restored from Firestore, PDF upload and reading, search, notes, flashcards (cloze, CSV import and export, cram mode), quiz, exam, the code lab, dark mode and the agent. Android lint reports no errors.
+The app was tested by hand on an Android emulator (API 37): registration form (Spinner, SeekBar, required checkbox), the move from `AuthActivity` to `MainActivity`, sign-out and sign-in with data restored from Firestore, PDF upload and reading, search, notes, flashcards (cloze, CSV import and export, cram mode), quiz, exam, the code lab, dark mode and the agent. Android lint reports no errors.
 
 Not tested: backup export and import, calendar export, the deadline, schedule and grade forms, the automatic study plan, interactive widgets created by the agent, image attachments, API types other than OpenAI-compatible, release builds, physical devices and tablets. There are no automated tests besides the template examples.
 
