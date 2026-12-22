@@ -1,0 +1,857 @@
+[
+ {
+  "name": "list_materials",
+  "description": "Lihat daftar semua PDF (slide dosen, buku digital, latihan), catatan, roadmap topik, dan deadline di matkul ini, termasuk mana yang di-pin di sesi aktif.",
+  "parameters": {
+   "type": "object",
+   "properties": {},
+   "required": []
+  }
+ },
+ {
+  "name": "inspect_pdf",
+  "description": "Lihat jumlah halaman, daftar isi (TOC / bab), dan cuplikan halaman awal sebuah PDF secara cepat tanpa mengindeks seluruh buku.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "material_id": {
+     "type": "string",
+     "description": "ID materi dari list_materials"
+    }
+   },
+   "required": [
+    "material_id"
+   ]
+  }
+ },
+ {
+  "name": "index_material",
+  "description": "Ekstrak teks seluruh halaman sebuah PDF dan masukkan ke indeks pencarian lokal secara kondisional.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "material_id": {
+     "type": "string",
+     "description": "ID materi yang ingin diindeks"
+    }
+   },
+   "required": [
+    "material_id"
+   ]
+  }
+ },
+ {
+  "name": "search_materials",
+  "description": "Cari kata kunci/konsep di materi kuliah. Mengembalikan cuplikan beserta material_id dan nomor halaman. Dapat otomatis mengindeks PDF yang belum terindeks.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string",
+     "description": "Kata kunci atau konsep yang dicari"
+    },
+    "material_ids": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "auto_index_pinned": {
+     "type": "boolean"
+    },
+    "limit": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "query"
+   ]
+  }
+ },
+ {
+  "name": "read_pdf_pages",
+  "description": "Baca teks lengkap dari rentang halaman tertentu sebuah PDF (maks 15 halaman per panggilan).",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "material_id": {
+     "type": "string",
+     "description": "ID materi dari list_materials"
+    },
+    "start_page": {
+     "type": "number",
+     "description": "Nomor halaman awal (mulai 1)"
+    },
+    "end_page": {
+     "type": "number",
+     "description": "Nomor halaman akhir (inklusif)"
+    }
+   },
+   "required": [
+    "material_id",
+    "start_page",
+    "end_page"
+   ]
+  }
+ },
+ {
+  "name": "present_quiz",
+  "description": "Tampilkan kartu kuis pilihan ganda interaktif di chat DAN simpan permanen ke Bank Soal (tab Latihan) matkul ini.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string",
+     "description": "Judul paket kuis"
+    },
+    "questions": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "question": {
+        "type": "string"
+       },
+       "options": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "correctIndex": {
+        "type": "number",
+        "description": "Indeks jawaban benar (0-based)"
+       },
+       "explanation": {
+        "type": "string"
+       },
+       "material_id": {
+        "type": "string"
+       },
+       "page": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "question",
+       "options",
+       "correctIndex",
+       "explanation"
+      ]
+     }
+    }
+   },
+   "required": [
+    "title",
+    "questions"
+   ]
+  }
+ },
+ {
+  "name": "present_flashcards",
+  "description": "Tampilkan dek flashcard interaktif di chat DAN simpan permanen ke Studio Spaced-Repetition (tab Latihan) matkul ini.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string",
+     "description": "Judul dek flashcard"
+    },
+    "cards": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "front": {
+        "type": "string"
+       },
+       "back": {
+        "type": "string"
+       },
+       "hint": {
+        "type": "string"
+       },
+       "material_id": {
+        "type": "string"
+       },
+       "page": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "front",
+       "back"
+      ]
+     }
+    }
+   },
+   "required": [
+    "title",
+    "cards"
+   ]
+  }
+ },
+ {
+  "name": "present_concept_map",
+  "description": "Tampilkan kartu peta konsep / struktur cabang visual di chat untuk memetakan hubungan antar konsep, alur proses, atau taksonomi bab.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string"
+    },
+    "root": {
+     "type": "string"
+    },
+    "branches": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "summary": {
+        "type": "string"
+       },
+       "children": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "material_id": {
+        "type": "string"
+       },
+       "page": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "label"
+      ]
+     }
+    }
+   },
+   "required": [
+    "title",
+    "root",
+    "branches"
+   ]
+  }
+ },
+ {
+  "name": "present_step_guide",
+  "description": "Tampilkan panduan bertahap interaktif (step-by-step walkthrough) untuk menjelaskan algoritma, penurunan rumus, pembuktian, atau cara mengerjakan soal secara terstruktur langkah demi langkah.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string"
+    },
+    "goal": {
+     "type": "string"
+    },
+    "steps": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "title": {
+        "type": "string"
+       },
+       "explanation": {
+        "type": "string"
+       },
+       "formula_or_code": {
+        "type": "string"
+       },
+       "tip": {
+        "type": "string"
+       },
+       "material_id": {
+        "type": "string"
+       },
+       "page": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "title",
+       "explanation"
+      ]
+     }
+    }
+   },
+   "required": [
+    "title",
+    "steps"
+   ]
+  }
+ },
+ {
+  "name": "present_comparison",
+  "description": "Tampilkan kartu tabel perbandingan terstruktur untuk membandingkan 2-4 konsep, algoritma, metode, atau teori beserta kelebihan/kekurangan dan kapan memakainya.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string"
+    },
+    "items": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "criteria": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "aspect": {
+        "type": "string"
+       },
+       "values": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      },
+      "required": [
+       "aspect",
+       "values"
+      ]
+     }
+    },
+    "takeaway": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "title",
+    "items",
+    "criteria"
+   ]
+  }
+ },
+ {
+  "name": "present_diagram",
+  "description": "Tampilkan kartu diagram Mermaid interaktif (flowchart, graph, sequenceDiagram, stateDiagram-v2, erDiagram, classDiagram, mindmap) lengkap dengan kontrol zoom, fullscreen, dan ekspor SVG.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string"
+    },
+    "mermaid": {
+     "type": "string"
+    },
+    "caption": {
+     "type": "string"
+    },
+    "material_id": {
+     "type": "string"
+    },
+    "page": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "title",
+    "mermaid"
+   ]
+  }
+ },
+ {
+  "name": "present_interactive_trace",
+  "description": "Tampilkan simulator interaktif langkah demi langkah dengan Rich Terminal, panel state variabel, kontrol Play/Pause/Scrubber, serta diagram Mermaid opsional per langkah.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string"
+    },
+    "subtitle": {
+     "type": "string"
+    },
+    "frames": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "terminal_lines": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "state_vars": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "key": {
+           "type": "string"
+          },
+          "value": {
+           "type": "string"
+          },
+          "highlight": {
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "key",
+          "value"
+         ]
+        }
+       },
+       "mermaid": {
+        "type": "string"
+       },
+       "note": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "terminal_lines"
+      ]
+     }
+    }
+   },
+   "required": [
+    "title",
+    "frames"
+   ]
+  }
+ },
+ {
+  "name": "present_code_exercise",
+  "description": "Tampilkan soal pemrograman dengan editor kode di chat. Mahasiswa menulis, menjalankan, dan mengujinya di sana (python, javascript, atau sql).",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string"
+    },
+    "lang": {
+     "type": "string",
+     "enum": [
+      "python",
+      "javascript",
+      "sql"
+     ]
+    },
+    "task": {
+     "type": "string",
+     "description": "Soal dalam Markdown"
+    },
+    "starter_code": {
+     "type": "string",
+     "description": "Kerangka awal, bukan jawaban"
+    },
+    "tests": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "stdin": {
+        "type": "string"
+       },
+       "expected": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "stdin",
+       "expected"
+      ]
+     }
+    }
+   },
+   "required": [
+    "title",
+    "lang",
+    "task"
+   ]
+  }
+ },
+ {
+  "name": "present_interactive_visual",
+  "description": "Tampilkan visual interaktif buatan sendiri di chat: satu potongan HTML dengan <style> dan <script> di dalamnya, tanpa file atau internet dari luar. Warna tema tersedia sebagai var(--ink), var(--bg), var(--hi), var(--muted). Lebar mengikuti layar HP; tombol dan slider harus bisa disentuh.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string"
+    },
+    "html": {
+     "type": "string"
+    },
+    "explanation": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "title",
+    "html"
+   ]
+  }
+ },
+ {
+  "name": "present_formula_explorer",
+  "description": "Tampilkan kartu rumus KaTeX interaktif dengan slider variabel sehingga mahasiswa bisa mengubah nilai variabel dan langsung melihat hasil perhitungan secara live.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string"
+    },
+    "latex": {
+     "type": "string"
+    },
+    "expression": {
+     "type": "string"
+    },
+    "result_label": {
+     "type": "string"
+    },
+    "result_unit": {
+     "type": "string"
+    },
+    "variables": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "symbol": {
+        "type": "string"
+       },
+       "label": {
+        "type": "string"
+       },
+       "min": {
+        "type": "number"
+       },
+       "max": {
+        "type": "number"
+       },
+       "step": {
+        "type": "number"
+       },
+       "default_value": {
+        "type": "number"
+       },
+       "unit": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "symbol",
+       "label",
+       "min",
+       "max",
+       "default_value"
+      ]
+     }
+    },
+    "explanation": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "title",
+    "latex",
+    "expression",
+    "result_label",
+    "variables"
+   ]
+  }
+ },
+ {
+  "name": "manage_roadmap",
+  "description": "Tambahkan atau perbarui daftar topik di Peta Silabus / Roadmap halaman Ringkasan matkul, lengkap dengan rujukan materi dan halaman.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "replace_existing": {
+     "type": "boolean"
+    },
+    "items": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "title": {
+        "type": "string"
+       },
+       "description": {
+        "type": "string"
+       },
+       "status": {
+        "type": "string",
+        "description": "todo | learning | mastered"
+       },
+       "material_id": {
+        "type": "string"
+       },
+       "page_start": {
+        "type": "number"
+       },
+       "page_end": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "title"
+      ]
+     }
+    }
+   },
+   "required": [
+    "items"
+   ]
+  }
+ },
+ {
+  "name": "add_deadline",
+  "description": "Tambahkan jadwal UTS, UAS, kuis, atau deadline tugas ke matkul ini.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string"
+    },
+    "kind": {
+     "type": "string",
+     "description": "uts | uas | tugas | kuis | lainnya"
+    },
+    "due_date": {
+     "type": "string",
+     "description": "Tanggal format YYYY-MM-DD"
+    },
+    "notes": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "title",
+    "due_date"
+   ]
+  }
+ },
+ {
+  "name": "ask_study_choices",
+  "description": "Tampilkan 2-4 tombol pilihan interaktif di chat agar pengguna dapat memilih langkah belajar selanjutnya.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "prompt": {
+     "type": "string"
+    },
+    "choices": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "description": {
+        "type": "string"
+       },
+       "reply": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "reply"
+      ]
+     }
+    }
+   },
+   "required": [
+    "prompt",
+    "choices"
+   ]
+  }
+ },
+ {
+  "name": "save_study_note",
+  "description": "Simpan atau perbarui catatan Markdown di tab Catatan matkul saat ini.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string"
+    },
+    "content": {
+     "type": "string"
+    },
+    "note_id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "title",
+    "content"
+   ]
+  }
+ },
+ {
+  "name": "search_study_web",
+  "description": "Cari PDF terbuka, slide kuliah universitas (.edu/.ac.id), buku teks open-access, dan paper akademik (OpenAlex, arXiv, web) berdasarkan topik silabus atau mata kuliah.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string"
+    },
+    "mode": {
+     "type": "string",
+     "description": "pdf | academic | all | web (default: pdf)"
+    },
+    "limit": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "query"
+   ]
+  }
+ },
+ {
+  "name": "download_study_resource",
+  "description": "Unduh file PDF (atau artikel web sebagai Markdown jika allow_webpage=true) dari URL publik langsung ke Perpustakaan matkul ini, lengkap dengan thumbnail cover & jumlah halaman.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "url": {
+     "type": "string"
+    },
+    "title": {
+     "type": "string"
+    },
+    "category": {
+     "type": "string",
+     "description": "book | slide | exercise | note"
+    },
+    "allow_webpage": {
+     "type": "boolean"
+    },
+    "auto_index": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "url"
+   ]
+  }
+ },
+ {
+  "name": "present_web_resources",
+  "description": "Tampilkan daftar rekomendasi PDF/referensi web sebagai kartu interaktif di chat agar pengguna bisa mengunduh mana saja yang diinginkan dengan 1 klik.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string"
+    },
+    "resources": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "title": {
+        "type": "string"
+       },
+       "url": {
+        "type": "string"
+       },
+       "snippet": {
+        "type": "string"
+       },
+       "source": {
+        "type": "string"
+       },
+       "category": {
+        "type": "string"
+       },
+       "is_pdf": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "title",
+       "url"
+      ]
+     }
+    }
+   },
+   "required": [
+    "title",
+    "resources"
+   ]
+  }
+ },
+ {
+  "name": "read_attachment_pages",
+  "description": "Baca halaman tertentu dari PDF/dokumen sementara yang dilampirkan pengguna di sesi chat ini (sebelum masuk ke Perpustakaan).",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "attachment_id": {
+     "type": "string"
+    },
+    "start_page": {
+     "type": "number"
+    },
+    "end_page": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "attachment_id",
+    "start_page",
+    "end_page"
+   ]
+  }
+ },
+ {
+  "name": "propose_add_to_library",
+  "description": "Evaluasi apakah dokumen PDF/teks yang dilampirkan di chat benar-benar relevan dengan matkul & silabus ini, cek duplikat, lalu tampilkan kartu keputusan ke pengguna.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "attachment_id": {
+     "type": "string"
+    },
+    "relevant": {
+     "type": "boolean"
+    },
+    "reason": {
+     "type": "string"
+    },
+    "suggested_title": {
+     "type": "string"
+    },
+    "suggested_category": {
+     "type": "string",
+     "description": "slide | book | exercise | note"
+    }
+   },
+   "required": [
+    "attachment_id",
+    "relevant",
+    "reason"
+   ]
+  }
+ }
+]
